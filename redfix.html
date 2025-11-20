@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>REDFIX - Plataforma</title>
+<style>
+/* ======== ESTILOS GENERALES ======== */
+:root{
+  --bg:#000;
+  --panel:#222;
+  --panel-dark:#1a1a1a;
+  --mustard:#d4a017;
+  --orange:#ff6600;
+  --muted:#aaa;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background:var(--bg);
+  color:#fff;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  overflow:auto;
+}
+
+/* Card / container (login, forms) */
+.container{
+  background:var(--panel);
+  width:400px;
+  max-width:95vw;
+  border-radius:14px;
+  padding:28px;
+  text-align:center;
+  box-shadow:0 6px 28px rgba(255,255,255,0.04);
+  position:relative;
+  z-index:50;
+}
+
+.logo{width:190px; display:block; margin:0 auto 12px auto;}
+h1{color:var(--orange); margin:6px 0 10px 0;}
+p{color:#ddd; margin:8px 0;}
+.input-grande{
+  width:90%;
+  padding:12px;
+  margin:8px 0;
+  background:#000;
+  border-radius:8px;
+  border:0;
+  color:#fff;
+  text-align:center;
+}
+.btn, .btn-mustard, .btn-volver{
+  border:0;border-radius:8px;padding:12px;cursor:pointer;font-weight:700;
+}
+.btn{background:var(--orange); color:#fff; width:100%; margin-top:12px;}
+.btn:hover{background:#e65c00}
+.btn-mustard{background:var(--mustard); color:#000; width:100%;}
+.btn-mustard:hover{background:#b68a15}
+.btn-volver{background:#333;color:#fff;width:100%}
+.btn-volver:hover{background:#555}
+
+.link-action{display:block;color:var(--mustard); margin-top:8px; text-decoration:none;}
+
+/* hidden utility */
+.hidden{display:none !important; visibility:hidden !important; pointer-events:none !important;}
+
+/* ======== DASHBOARDS (full screen overlays) ======== */
+.dashboard {
+  position:fixed;
+  inset:0;
+  display:none;
+  background:var(--bg);
+  color:#fff;
+  z-index:40;
+  overflow:auto;
+}
+.dashboard.active{display:block;}
+
+/* layout inside dashboard */
+.dashboard .wrap{
+  display:flex;
+  min-height:100vh;
+  width:100%;
+}
+
+/* sidebar */
+aside.sidebar{
+  width:260px;
+  background:var(--panel-dark);
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  border-right:2px solid #333;
+  gap:12px;
+}
+aside .menu-top{display:flex;flex-direction:column;gap:10px;}
+aside .menu-top img{width:140px;margin:0 auto 8px auto;}
+aside .menu-top button{background:transparent;color:#000;padding:10px;border-radius:8px;text-align:left;border:0;font-weight:700;background:linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.05));}
+aside .menu-top button.btn-mustard{background:var(--mustard); color:#000; text-align:left; padding-left:12px;}
+aside .menu-top button:hover{opacity:0.95; transform:translateY(-1px)}
+aside .logout{margin-top:12px}
+
+/* main content */
+main.content{
+  flex:1;
+  padding:36px;
+  background:transparent;
+  overflow:auto;
+}
+
+/* small UI pieces used inside sections */
+.card{background:var(--panel); padding:14px; border-radius:10px;}
+.grid{display:grid; gap:12px;}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+
+/* chat/contact cards in grid */
+.contact-card{background:var(--panel-dark); padding:12px; border-radius:10px; cursor:pointer; transition:0.15s;}
+.contact-card:hover{transform:translateY(-4px)}
+
+/* tables simple */
+.table{width:100%; border-collapse:collapse}
+.table th, .table td{padding:10px; text-align:left}
+
+/* modalReserva */
+#modalReserva{
+  display:none;
+  position:fixed; inset:0; z-index:10000;
+  background:rgba(0,0,0,0.75);
+  justify-content:center; align-items:center;
+}
+#modalReserva .box{
+  background:var(--panel-dark); padding:24px; border-radius:12px; width:360px; border:2px solid var(--mustard); text-align:center;
+}
+
+/* responsive tweaks */
+@media (max-width:900px){
+  aside.sidebar{width:72px; padding:16px}
+  aside .menu-top img{width:56px}
+  main.content{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== LOGIN GENERAL ======== -->
+<div class="container" id="pantalla-general">
+  <img src="redfix_logo.png.jpg" class="logo" alt="Logo REDFIX">
+  <h1>Bienvenido a REDFIX</h1>
+  <p>Selecciona el tipo de usuario para continuar:</p>
+
+  <button class="btn" onclick="mostrarPantalla('pantalla-estudiante')">Entrar como Estudiante</button>
+  <button class="btn" onclick="mostrarPantalla('pantalla-cliente')">Entrar como Cliente</button>
+
+  <footer style="margin-top:14px;font-size:12px;color:var(--muted);">© 2025 REDFIX — Estudiantes trabajando, hogares confiando</footer>
+</div>
+
+<!-- ======== LOGIN ESTUDIANTE ======== -->
+<div class="container hidden" id="pantalla-estudiante">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <p style="font-weight:600; margin-bottom:12px; text-align:center;">
+    RedFix es una plataforma de estudiantes para estudiantes. Nuestro objetivo es que generes ingresos extra con tus conocimientos cómo mantenimiento, belleza, reparaciones, etc.
+	Registrate con nosotros y comienza a generar experiencia laboral sin perjudicar tu tiempo de estudio.
+  </p>
+  <p style="color:var(--mustard); font-weight:700; margin-bottom:18px;">Estudiantes trabajando, hogares confiando</p>
+
+  <h2 style="color:var(--mustard); margin-bottom:8px;">INICIO DE SESIÓN</h2>
+  <form id="form-login-est" onsubmit="iniciarSesionEstudiante(event)">
+    <input type="email" id="correoEstudiante" placeholder="Correo" class="input-grande" required>
+    <input type="password" id="contrasenaEstudiante" placeholder="Contraseña" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Iniciar sesión</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-general')">Volver</button>
+  </form>
+
+  <a href="#" class="link-action" onclick="mostrarPantalla('pantalla-registro-estudiante')">Crear nueva cuenta</a>
+  <a href="#" class="link-action" onclick="mostrarPantalla('pantalla-recuperar')">¿Olvidaste tu contraseña?</a>
+</div>
+
+<!-- ======== REGISTRO ESTUDIANTE ======== -->
+<div class="container hidden" id="pantalla-registro-estudiante">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <h2 style="color:var(--mustard); margin-bottom:8px;">REGISTRO ESTUDIANTE</h2>
+  <p style="color:#ddd; margin-bottom:12px;">Ingresa tus datos para crear cuenta.</p>
+  <form id="form-registro-est" onsubmit="registrarEstudiante(event)">
+    <input type="text" id="nombreEstudiante" placeholder="Nombre(s)" class="input-grande" required>
+    <input type="text" id="apellidosEstudiante" placeholder="Apellidos" class="input-grande" required>
+    <input type="email" id="correoRegistro" placeholder="Correo" class="input-grande" required>
+    <input type="tel" id="telefonoEstudiante" placeholder="Teléfono" class="input-grande" required>
+    <input type="password" id="contrasenaRegistro" placeholder="Contraseña" class="input-grande" required>
+    <input type="password" id="confirmarContrasena" placeholder="Confirmar contraseña" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Crear cuenta</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-estudiante')">Volver</button>
+  </form>
+</div>
+
+<!-- ======== RECUPERAR CONTRASEÑA ESTUDIANTE ======== -->
+<div class="container hidden" id="pantalla-recuperar">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <h2 style="color:var(--mustard); margin-bottom:8px;">RECUPERAR CONTRASEÑA</h2>
+  <p style="color:#ddd; margin-bottom:12px;">Ingresa tu correo para recibir un enlace de recuperación.</p>
+  <form id="form-recuperar" onsubmit="recuperarContrasena(event)">
+    <input type="email" id="correoRecuperar" placeholder="Correo" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Enviar enlace</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-estudiante')">Volver</button>
+  </form>
+</div>
+
+<!-- ======== LOGIN CLIENTE ======== -->
+<div class="container hidden" id="pantalla-cliente">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <p style="font-weight:600; margin-bottom:12px; text-align:center;">RedFix es una plataforma de estudiantes para estudiantes.</p>
+  <p style="color:var(--mustard); font-weight:700; margin-bottom:18px;">Estudiantes trabajando, hogares confiando</p>
+
+  <h2 style="color:var(--mustard); margin-bottom:8px;">INICIO DE SESIÓN</h2>
+  <form id="form-login-cliente" onsubmit="iniciarSesionCliente(event)">
+    <input type="email" id="correoCliente" placeholder="Correo" class="input-grande" required>
+    <input type="password" id="contrasenaCliente" placeholder="Contraseña" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Iniciar sesión</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-general')">Volver</button>
+  </form>
+
+  <a href="#" class="link-action" onclick="mostrarPantalla('pantalla-registro-cliente')">Crear nueva cuenta</a>
+  <a href="#" class="link-action" onclick="mostrarPantalla('pantalla-recuperar-cliente')">¿Olvidaste tu contraseña?</a>
+</div>
+
+<!-- ======== REGISTRO CLIENTE ======== -->
+<div class="container hidden" id="pantalla-registro-cliente">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <h2 style="color:var(--mustard); margin-bottom:8px;">REGISTRO CLIENTE</h2>
+  <p style="color:#ddd; margin-bottom:12px;">Ingresa tus datos para crear cuenta de cliente.</p>
+  <form id="form-registro-cliente" onsubmit="registrarCliente(event)">
+    <input type="text" id="nombreCliente" placeholder="Nombre(s)" class="input-grande" required>
+    <input type="text" id="apellidosCliente" placeholder="Apellidos" class="input-grande" required>
+    <input type="email" id="correoRegistroCliente" placeholder="Correo" class="input-grande" required>
+    <input type="tel" id="telefonoCliente" placeholder="Teléfono" class="input-grande" required>
+    <input type="password" id="contrasenaClienteRegistro" placeholder="Contraseña" class="input-grande" required>
+    <input type="password" id="confirmarContrasenaCliente" placeholder="Confirmar contraseña" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Crear cuenta</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-cliente')">Volver</button>
+  </form>
+</div>
+
+<!-- ======== RECUPERAR CONTRASEÑA CLIENTE ======== -->
+<div class="container hidden" id="pantalla-recuperar-cliente">
+  <img src="redfix_logo2.png.jpg" class="logo" alt="Logo REDFIX">
+  <h2 style="color:var(--mustard); margin-bottom:8px;">RECUPERAR CONTRASEÑA</h2>
+  <p style="color:#ddd; margin-bottom:12px;">Ingresa tu correo para recuperar la contraseña del cliente.</p>
+  <form id="form-recuperar-cliente" onsubmit="recuperarContrasenaCliente(event)">
+    <input type="email" id="correoRecuperarCliente" placeholder="Correo" class="input-grande" required>
+    <button class="btn-mustard" type="submit">Enviar enlace</button>
+    <button class="btn-volver" type="button" onclick="mostrarPantalla('pantalla-cliente')">Volver</button>
+  </form>
+</div>
+
+<!-- ======== DASHBOARD ESTUDIANTE ======== -->
+<div id="dashboard-estudiante" class="dashboard" aria-hidden="true">
+  <div class="wrap">
+    <aside class="sidebar">
+      <div class="menu-top">
+        <img src="redfix_logo2.png.jpg" alt="logo">
+        <button class="btn-mustard" onclick="mostrarSeccion('inicio')">Inicio</button>
+        <button class="btn-mustard" onclick="mostrarSeccion('perfil')"> Perfil</button>
+        <button class="btn-mustard" onclick="mostrarSeccion('chat')"> Chat</button>
+        <button class="btn-mustard" onclick="mostrarSeccion('ajustes')"> Ajustes</button>
+      </div>
+      <div>
+        <button class="btn-volver logout" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main id="contenido-dashboard" class="content">
+      <h1 style="color:var(--mustard)">Bienvenido a tu panel, estudiante</h1>
+      <p style="color:#ccc;">Selecciona una opción del menú lateral para comenzar.</p>
+      <!-- contenido dinámico via JS -->
+    </main>
+  </div>
+</div>
+
+<!-- ======== DASHBOARD CLIENTE ======== -->
+<div id="dashboard-cliente" class="dashboard" aria-hidden="true">
+  <div class="wrap">
+    <aside class="sidebar">
+      <div class="menu-top">
+        <img src="redfix_logo2.png.jpg" alt="logo">
+        <button class="btn-mustard" onclick="mostrarSeccionCliente('inicio')">Inicio</button>
+        <button class="btn-mustard" onclick="mostrarSeccionCliente('perfil')"> Perfil</button>
+        <button class="btn-mustard" onclick="mostrarSeccionCliente('servicios')"> Servicios</button>
+        <button class="btn-mustard" onclick="mostrarSeccionCliente('reseñas')"> Reseñas</button>
+        <button class="btn-mustard" onclick="mostrarSeccionCliente('chat')"> Chats</button>
+      </div>
+      <div>
+        <button class="btn-volver logout" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main id="contenido-dashboard-cliente" class="content">
+      <h1 style="color:var(--mustard)">Bienvenido a tu panel, cliente</h1>
+      <p style="color:#ccc;">Selecciona una opción del menú lateral para comenzar.</p>
+      <!-- contenido dinámico via JS -->
+    </main>
+  </div>
+</div>
+
+<!-- ======== MODAL DE CONFIRMACIÓN DE RESERVA ======== -->
+<div id="modalReserva" style="display:none; position:fixed; inset:0; z-index:10000; justify-content:center; align-items:center;">
+  <div class="box">
+    <h2 style="color:var(--mustard); margin:0 0 8px 0;">Confirmar reserva</h2>
+    <p id="infoReserva" style="color:#fff; margin:12px 0;"></p>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+      <button class="btn-mustard" onclick="confirmarReserva()">Confirmar</button>
+      <button class="btn-volver" onclick="cerrarModalReserva()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* ======== Utilities: mostrar/ocultar pantallas ======== */
+function mostrarPantalla(id){
+  // ocultar todos los containers (centrados)
+  document.querySelectorAll('.container').forEach(c => {
+    c.classList.add('hidden');
+  });
+  // ocultar dashboards
+  document.querySelectorAll('.dashboard').forEach(d => {
+    d.classList.remove('active');
+    d.classList.add('hidden');
+    d.setAttribute('aria-hidden','true');
+  });
+
+  const el = document.getElementById(id);
+  if(!el) return;
+  // dashboards (full-screen)
+  if(el.classList.contains('dashboard')){
+    el.classList.remove('hidden');
+    el.classList.add('active');
+    el.removeAttribute('aria-hidden');
+    // scroll to top of dashboard
+    el.scrollTop = 0;
+  } else {
+    // normal container centered
+    el.classList.remove('hidden');
+  }
+  // ensure page top for visibility
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+function cerrarSesion(){
+  // optional cleanup (forms etc)
+  mostrarPantalla('pantalla-general');
+}
+
+/* ======== AUTH / FORMS ======== */
+function iniciarSesionEstudiante(e){
+  e.preventDefault();
+
+  const datos = new FormData();
+  datos.append("correo", document.getElementById('correoEstudiante').value.trim());
+  datos.append("contrasena", document.getElementById('contrasenaEstudiante').value);
+
+  fetch("login_estudiante.php", {
+    method: "POST",
+    body: datos
+  })
+  .then(res => res.text())
+  .then(res => {
+    if(res === "OK"){
+      mostrarPantalla('dashboard-estudiante');
+      mostrarSeccion('inicio');
+    } else if(res === "ERROR_PASS"){
+      alert("❌ Contraseña incorrecta");
+    } else if(res === "ERROR_USER"){
+      alert("❌ No existe una cuenta con ese correo");
+    } else {
+      alert("❌ Error desconocido: " + res);
+    }
+  });
+}
+
+
+function iniciarSesionCliente(e){
+  e.preventDefault();
+
+  const datos = new FormData();
+  datos.append("correo", document.getElementById('correoCliente').value.trim());
+  datos.append("contrasena", document.getElementById('contrasenaCliente').value);
+
+  fetch("login_cliente.php", {
+    method: "POST",
+    body: datos
+  })
+  .then(res => res.text())
+  .then(res => {
+    if(res === "OK"){
+      mostrarPantalla('dashboard-cliente');
+      mostrarSeccionCliente('inicio');
+    } else if(res === "ERROR_PASS"){
+      alert("❌ Contraseña incorrecta");
+    } else if(res === "ERROR_USER"){
+      alert("❌ No existe una cuenta con ese correo");
+    } else {
+      alert("❌ Error desconocido: " + res);
+    }
+  });
+}
+
+
+function registrarEstudiante(e){
+  e.preventDefault();
+
+  const datos = new FormData();
+  datos.append("nombre", document.getElementById('nombreEstudiante').value.trim());
+  datos.append("apellidos", document.getElementById('apellidosEstudiante').value.trim());
+  datos.append("correo", document.getElementById('correoRegistro').value.trim());
+  datos.append("telefono", document.getElementById('telefonoEstudiante').value.trim());
+  datos.append("contrasena", document.getElementById('contrasenaRegistro').value);
+
+  fetch("registrar_estudiante.php", {
+    method: "POST",
+    body: datos
+  })
+  .then(res => res.text())
+  .then(res => {
+    if(res === "OK"){
+      alert("✅ Registro exitoso.");
+      mostrarPantalla("pantalla-estudiante");
+    } else {
+      alert("❌ Error: " + res);
+    }
+  });
+}
+
+
+function recuperarContrasena(e){
+  e.preventDefault();
+  const correo = document.getElementById('correoRecuperar').value.trim();
+  if(!correo){ alert('Ingresa tu correo.'); return; }
+  alert(`📧 Se ha enviado un enlace de recuperación a ${correo} (simulado).`);
+  mostrarPantalla('pantalla-estudiante');
+}
+
+function registrarCliente(e){
+  e.preventDefault();
+
+  const datos = new FormData();
+  datos.append("nombre", document.getElementById('nombreCliente').value.trim());
+  datos.append("apellidos", document.getElementById('apellidosCliente').value.trim());
+  datos.append("correo", document.getElementById('correoRegistroCliente').value.trim());
+  datos.append("telefono", document.getElementById('telefonoCliente').value.trim());
+  datos.append("contrasena", document.getElementById('contrasenaClienteRegistro').value);
+
+  fetch("registrar_cliente.php", {
+    method: "POST",
+    body: datos
+  })
+  .then(res => res.text())
+  .then(res => {
+    if(res === "OK"){
+      alert("✅ Cliente registrado correctamente.");
+      mostrarPantalla("pantalla-cliente");
+    } else {
+      alert("❌ Error: " + res);
+    }
+  });
+}
+
+
+function recuperarContrasenaCliente(e){
+  e.preventDefault();
+  const correo = document.getElementById('correoRecuperarCliente').value.trim();
+  if(!correo){ alert('Ingresa tu correo.'); return; }
+  alert(`📧 Se ha enviado un enlace de recuperación a ${correo} (simulado).`);
+  mostrarPantalla('pantalla-cliente');
+}
+
+/* ======== DASHBOARD ESTUDIANTE: secciones dinámicas ======== */
+function mostrarSeccion(seccion){
+  mostrarPantalla('dashboard-estudiante'); // asegurar visibilidad
+  const cont = document.getElementById('contenido-dashboard');
+  cont.innerHTML = ''; // limpiamos
+
+  if(seccion === 'inicio'){
+    cont.innerHTML = `
+      <div style="position:sticky; top:0; z-index:10; margin-bottom:14px;">
+        <div id="barra-busqueda-estudiante" style="display:flex; align-items:center; background:${getComputedStyle(document.documentElement).getPropertyValue('--panel-dark')}; padding:8px; border-radius:10px; max-width:860px; margin:0 auto;">
+          <input id="inputBusquedaEst" type="text" placeholder="🔍 Buscar servicios (plomería, carpintería, maquillaje...)" style="flex:1; padding:8px 12px; border:none; border-radius:8px; background:#000; color:#fff; font-size:14px;">
+          <button class="btn-mustard" onclick="buscarServicioEstudiante()" style="margin-left:8px; height:34px; padding:0 10px; font-size:13px; width:auto;">Buscar</button>
+        </div>
+      </div>
+
+      <h2 style="color:var(--mustard);">📊 Estadísticas Generales</h2>
+      <div class="grid cols-3" style="margin-top:12px;">
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">💰 Ingresos</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">$3,250 MXN</p>
+          <small style="color:var(--muted);">Este mes</small>
+        </div>
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">🧰 Servicios</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">18</p>
+          <small style="color:var(--muted);">Completados</small>
+        </div>
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">⭐ Promedio</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">4.8</p>
+          <small style="color:var(--muted);">Calificación</small>
+        </div>
+      </div>
+
+      <h2 style="color:var(--mustard); margin-top:18px;">📈 Rendimiento</h2>
+      <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; justify-content:center;">
+        <div style="width:300px;background:var(--panel-dark);padding:12px;border-radius:10px;">
+          <h4 style="color:#fff;text-align:center;margin:0 0 8px 0;">Servicios por Semana</h4>
+          <div style="height:110px; display:flex; align-items:flex-end; gap:6px; padding-top:6px;">
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center;"><div style="width:18px; height:44%; background:var(--mustard); border-radius:4px;"></div></div>
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center;"><div style="width:18px; height:60%; background:var(--orange); border-radius:4px;"></div></div>
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center;"><div style="width:18px; height:80%; background:var(--mustard); border-radius:4px;"></div></div>
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center;"><div style="width:18px; height:100%; background:var(--orange); border-radius:4px;"></div></div>
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center;"><div style="width:18px; height:70%; background:var(--mustard); border-radius:4px;"></div></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:8px;">
+            <span>L</span><span>M</span><span>Mi</span><span>J</span><span>V</span>
+          </div>
+        </div>
+
+        <div style="width:240px;background:var(--panel-dark);padding:12px;border-radius:10px;text-align:center;">
+          <h4 style="color:#fff;margin:0 0 8px 0;">Distribución</h4>
+          <div style="width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--orange) 0% 40%, var(--mustard) 40% 75%, #444 75% 100%); margin:8px auto;"></div>
+          <div style="color:var(--muted); font-size:13px;"> Plomería 40% &nbsp; Belleza 35% &nbsp; 🔧 Otros 25%</div>
+        </div>
+      </div>
+
+      <h2 style="color:var(--mustard); margin-top:18px;">💬 Reseñas Recientes</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:10px;">
+        <div style="background:var(--panel-dark);padding:12px;border-radius:8px;">"Excelente trabajo, muy puntual y profesional." <div style="color:var(--mustard);margin-top:6px;">– Ana Torres</div></div>
+        <div style="background:var(--panel-dark);padding:12px;border-radius:8px;">"Me ayudó con mi reparación eléctrica, 100% recomendado." <div style="color:var(--mustard);margin-top:6px;">– Luis Pérez</div></div>
+      </div>
+    `;
+    return;
+  }
+
+  if(seccion === 'perfil'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">👤 Mi Perfil</h2>
+      <div style="background:var(--panel);padding:14px;border-radius:10px;">
+        <div style="text-align:center;">
+          <img id="fotoPerfil" src="https://via.placeholder.com/100" style="width:100px;height:100px;border-radius:50%;border:2px solid var(--mustard);">
+          <input type="file" id="inputFoto" accept="image/*" onchange="previsualizarFoto()" style="margin-top:10px;color:#fff;">
+        </div>
+        <form id="form-perfil" onsubmit="guardarPerfil(event)" style="margin-top:12px;">
+          <label style="display:block;text-align:left;margin-top:8px;">Nombre:</label>
+          <input id="nombrePerfil" class="input-grande" style="text-align:left;padding:8px;" placeholder="Tu nombre">
+          <label style="display:block;text-align:left;margin-top:8px;">Correo:</label>
+          <input id="correoPerfil" class="input-grande" style="text-align:left;padding:8px;" placeholder="Tu correo">
+          <label style="display:block;text-align:left;margin-top:8px;">Teléfono:</label>
+          <input id="telefonoPerfil" class="input-grande" style="text-align:left;padding:8px;" placeholder="Tu teléfono">
+          <label style="display:block;text-align:left;margin-top:8px;">Habilidades:</label>
+          <textarea id="habilidadesPerfil" rows="3" style="width:100%;padding:8px;background:#111;color:#fff;border:none;border-radius:8px;" placeholder="Escribe tus habilidades (ej. Plomería, Carpintería)"></textarea>
+          <button class="btn-mustard" type="submit" style="margin-top:10px;">Guardar cambios</button>
+        </form>
+      </div>
+    `;
+    return;
+  }
+
+  if(seccion === 'chat'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">💬 Chats Recientes</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-top:12px;">
+        ${['Juan Pérez','María López','Carlos García','Ana Torres','José Ramírez','Lucía Herrera','Sofía Mendoza','Pedro Rivas'].map(n=>`
+          <div class="contact-card" onclick="abrirChat('${n}')">
+            <h3 style="margin:0;color:#fff;">${n}</h3>
+            <div style="color:var(--mustard);font-size:13px;margin-top:6px;">Servicio solicitado</div>
+            <div style="color:var(--muted);font-size:12px;margin-top:6px;">📞 812-555-0${Math.floor(Math.random()*900+100)}</div>
+          </div>`).join('')}
+      </div>
+
+      <div id="chat-area" style="margin-top:14px;background:var(--panel-dark);padding:12px;border-radius:8px;">
+        <p style="color:var(--muted);text-align:center;">Selecciona un chat para comenzar.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if(seccion === 'ajustes'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">⚙️ Ajustes</h2>
+      <div style="background:var(--panel);padding:12px;border-radius:8px;">
+        <p>🔔 Notificaciones: <input type="checkbox" checked></p>
+        <p>🌙 Modo oscuro: Activado</p>
+        <p>🔐 Cambiar contraseña (próximamente)</p>
+      </div>
+    `;
+    return;
+  }
+
+  cont.innerHTML = `<p style="color:var(--muted);">Sección no encontrada.</p>`;
+}
+
+/* ======== perfil & chat helpers (estudiante) ======== */
+function previsualizarFoto(){
+  const file = document.getElementById('inputFoto')?.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => document.getElementById('fotoPerfil').src = e.target.result;
+  reader.readAsDataURL(file);
+}
+function guardarPerfil(e){
+  e.preventDefault();
+  const nombre = document.getElementById('nombrePerfil').value || 'Usuario';
+  alert(`✅ Perfil guardado (${nombre}).`);
+}
+
+/* chat estudiante */
+function abrirChat(nombre){
+  const area = document.getElementById('chat-area');
+  if(!area) return;
+  area.innerHTML = `
+    <h3 style="color:var(--mustard);">Chat con ${nombre}</h3>
+    <div id="mensajes" style="background:#000;padding:10px;height:220px;overflow-y:auto;border-radius:8px;margin-top:10px;">
+      <p><b>${nombre}:</b> Hola, necesito ayuda con un servicio.</p>
+      <p><b>Tú:</b> ¡Hola! Claro, ¿qué necesitas?</p>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <input id="mensajeInput" placeholder="Escribe un mensaje..." style="flex:1;padding:8px;background:#222;border:none;border-radius:8px;color:#fff;">
+      <button class="btn-mustard" onclick="enviarMensaje()">Enviar</button>
+    </div>
+  `;
+}
+function enviarMensaje(){
+  const input = document.getElementById('mensajeInput');
+  if(!input) return;
+  const msg = input.value.trim();
+  if(!msg) return;
+  const box = document.getElementById('mensajes');
+  box.innerHTML += `<p><b>Tú:</b> ${msg}</p>`;
+  input.value = '';
+  box.scrollTop = box.scrollHeight;
+}
+
+/* BUSCAR SERVICIOS (estudiante demo) */
+function buscarServicioEstudiante(){
+  const q = (document.getElementById('inputBusquedaEst')?.value || '').toLowerCase();
+  alert(`🔎 Buscando: ${q || '(sin filtro)'} — resultado simulado para el demo.`);
+}
+
+/* ======== DASHBOARD CLIENTE: secciones y funciones ======== */
+function mostrarSeccionCliente(sec){
+  mostrarPantalla('dashboard-cliente');
+  const cont = document.getElementById('contenido-dashboard-cliente');
+  cont.innerHTML = '';
+
+  if(sec === 'inicio'){
+    cont.innerHTML = `
+      <div id="barra-busqueda-cliente" style="display:flex; align-items:center; gap:10px; background:var(--panel-dark); padding:10px; border-radius:10px;">
+        <input id="inputBusquedaCliente" type="text" placeholder="🔍 Buscar servicios o estudiantes..." style="flex:1; padding:10px; border:none; border-radius:8px; background:#000; color:#fff; font-size:14px;">
+        <button class="btn-mustard" onclick="buscarEstudiantes()">Buscar</button>
+      </div>
+
+      <h2 style="color:var(--mustard); margin-top:18px;">👋 Hola, Este es tu panel de control</h2>
+
+      <div class="grid cols-3" style="margin-top:12px;">
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">🧾 Servicios activos</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">3</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">📅 Próximos</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">2</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <h3 style="color:var(--mustard);margin:0;">💳 Total gastado</h3>
+          <p style="font-size:18px;font-weight:700;margin:8px 0;">$4,820 MXN</p>
+        </div>
+      </div>
+
+      <h3 style="color:var(--mustard); margin-top:18px;">🧰 Servicios reservados</h3>
+      <table class="table" style="background:transparent; margin-top:8px;">
+        <tr style="background:var(--panel-dark);"><th>Estudiante</th><th>Servicio</th><th>Estado</th><th>Fecha</th></tr>
+        <tr><td>Juan Pérez</td><td>Plomería</td><td style="color:var(--mustard)">En curso</td><td>05/11/2025</td></tr>
+        <tr><td>Ana Torres</td><td>Carpintería</td><td style="color:lightgreen">Completado</td><td>03/11/2025</td></tr>
+        <tr><td>Carlos García</td><td>Electricidad</td><td style="color:orange">Pendiente</td><td>09/11/2025</td></tr>
+      </table>
+
+      <h3 style="color:var(--mustard); margin-top:18px;">💵 Historial de pagos</h3>
+      <table class="table" style="background:transparent; margin-top:8px;">
+        <tr style="background:var(--panel-dark);"><th>Servicio</th><th>Monto</th><th>Método</th><th>Fecha</th></tr>
+        <tr><td>Plomería</td><td>$950</td><td>Efectivo</td><td>05/11/2025</td></tr>
+        <tr><td>Carpintería</td><td>$1,200</td><td>Transferencia</td><td>03/11/2025</td></tr>
+        <tr><td>Belleza</td><td>$600</td><td>Tarjeta</td><td>28/10/2025</td></tr>
+      </table>
+    `;
+    return;
+  }
+
+  if(sec === 'perfil'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">👤 Perfil del cliente</h2>
+      <div style="background:var(--panel);padding:12px;border-radius:8px;">
+        <div style="text-align:center;">
+          <img id="fotoPerfilCliente" src="https://via.placeholder.com/100" style="width:100px;height:100px;border-radius:50%;border:2px solid var(--mustard);">
+          <input type="file" id="inputFotoCliente" accept="image/*" onchange="previsualizarFotoCliente()" style="margin-top:10px;color:#fff;">
+        </div>
+        <form onsubmit="guardarPerfilCliente(event)" style="margin-top:12px;">
+          <input id="nombrePerfilCliente" class="input-grande" placeholder="Nombre" value="Mariana López">
+          <input id="correoPerfilCliente" class="input-grande" placeholder="Correo" value="mariana.lopez@example.com">
+          <input id="direccionPerfilCliente" class="input-grande" placeholder="Dirección" value="Av. Universidad #234, Monterrey">
+          <input id="telefonoPerfilCliente" class="input-grande" placeholder="Teléfono" value="812-345-6789">
+          <button class="btn-mustard" type="submit" style="margin-top:8px;">Guardar cambios</button>
+        </form>
+      </div>
+    `;
+    return;
+  }
+
+  if(sec === 'servicios'){
+    const servicios = [
+      {nombre:'Juan Pérez',servicio:'Plomería',zona:'San Nicolás',precio:'$950'},
+      {nombre:'Ana Torres',servicio:'Carpintería',zona:'Centro',precio:'$1,200'},
+      {nombre:'Carlos García',servicio:'Electricidad',zona:'Guadalupe',precio:'$850'},
+      {nombre:'Lucía Herrera',servicio:'Belleza y maquillaje',zona:'Apodaca',precio:'$700'},
+      {nombre:'Pedro Rivas',servicio:'Reparación de electrodomésticos',zona:'Monterrey',price:'$1,000'}
+    ];
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">🧰 Servicios cerca de ti</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-top:12px;">
+        ${servicios.map(s=>`
+          <div style="background:var(--panel-dark);padding:12px;border-radius:10px;">
+            <h3 style="color:var(--mustard);margin:0;">${s.servicio}</h3>
+            <p style="margin:8px 0;"><strong>Estudiante:</strong> ${s.nombre}</p>
+            <p style="margin:2px 0;color:var(--muted)">${s.zona} • Precio: ${s.precio || s.price || '---'}</p>
+            <button class="btn-mustard" style="margin-top:8px;width:100%;" onclick="abrirModalReserva('${s.nombre}','${s.servicio}','${s.precio || s.price || '---'}')">Reservar</button>
+          </div>`).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if(sec === 'reseñas'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">⭐ Mis reseñas</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; margin-top:12px;">
+        <div style="background:var(--panel-dark);padding:12px;border-radius:10px;">
+          <h3 style="margin:0 0 6px 0;">Plomería con Juan Pérez</h3>
+          <p>"Excelente trabajo, resolvió todo en una hora."</p>
+          <p style="color:var(--mustard)">★★★★★</p>
+        </div>
+        <div style="background:var(--panel-dark);padding:12px;border-radius:10px;">
+          <h3 style="margin:0 0 6px 0;">Carpintería con Ana Torres</h3>
+          <p>"Gran atención, el mueble quedó perfecto."</p>
+          <p style="color:var(--mustard)">★★★★★</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if(sec === 'chat'){
+    cont.innerHTML = `
+      <h2 style="color:var(--mustard);">💬 Chats con estudiantes</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-top:12px;">
+        ${['Juan Pérez','Ana Torres','Carlos García','Lucía Herrera','Pedro Rivas'].map(n=>`
+          <div class="contact-card" onclick="abrirChatCliente('${n}')">
+            <h3 style="margin:0;color:#fff;">${n}</h3>
+            <p style="color:var(--mustard);font-size:13px;margin-top:6px;">Estudiante</p>
+          </div>`).join('')}
+      </div>
+      <div id="chat-area-cliente" style="margin-top:12px;background:var(--panel-dark);padding:12px;border-radius:8px;">
+        <p style="color:var(--muted);text-align:center;">Selecciona un chat para comenzar.</p>
+      </div>
+    `;
+    return;
+  }
+
+  cont.innerHTML = `<p style="color:var(--muted);">Sección no encontrada.</p>`;
+}
+
+/* cliente helpers */
+function buscarEstudiantes(){
+  const cont = document.getElementById('resultadosBusquedaCliente') || null;
+  if(!cont) {
+    // intentar mostrar sección servicios para crear el contenedor
+    mostrarSeccionCliente('inicio');
+    return;
+  }
+  const lista = [
+    {nombre:"Juan Pérez",servicio:"Plomería",zona:"Monterrey",tel:"812-111-1234",precio:"$950"},
+    {nombre:"Ana Torres",servicio:"Carpintería",zona:"San Nicolás",tel:"812-333-4444",price:"$1,200"},
+    {nombre:"Lucía Herrera",servicio:"Maquillaje",zona:"Apodaca",tel:"812-222-9999",price:"$700"},
+    {nombre:"Pedro Rivas",servicio:"Reparación",zona:"Centro",tel:"811-888-5555",price:"$1,000"}
+  ];
+  cont.innerHTML = lista.map(r=>`
+    <div style="background:var(--panel-dark);padding:12px;border-radius:8px;">
+      <h3 style="color:var(--mustard);margin:0;">${r.servicio}</h3>
+      <div style="color:#fff;margin-top:6px;"><strong>${r.nombre}</strong></div>
+      <div style="color:var(--muted);font-size:13px;margin-top:6px;">${r.zona} • ${r.tel}</div>
+    </div>`).join('');
+}
+
+function abrirChatCliente(nombre){
+  const area = document.getElementById('chat-area-cliente');
+  if(!area) return;
+  area.innerHTML = `
+    <h3 style="color:var(--mustard);">Chat con ${nombre}</h3>
+    <div id="mensajesCliente" style="background:#000;padding:10px;height:200px;overflow-y:auto;border-radius:8px;margin-top:10px;">
+      <p><b>${nombre}:</b> Hola, puedo ayudarte con eso.</p>
+      <p><b>Tú:</b> Perfecto, ¿cuándo podrías venir?</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <input id="mensajeInputCliente" placeholder="Escribe un mensaje..." style="flex:1;padding:8px;background:#222;border:none;border-radius:8px;color:#fff;">
+      <button class="btn-mustard" onclick="enviarMensajeCliente()">Enviar</button>
+    </div>
+  `;
+}
+function enviarMensajeCliente(){
+  const i = document.getElementById('mensajeInputCliente');
+  if(!i) return;
+  const msg = i.value.trim();
+  if(!msg) return;
+  const box = document.getElementById('mensajesCliente');
+  box.innerHTML += `<p><b>Tú:</b> ${msg}</p>`;
+  i.value='';
+  box.scrollTop = box.scrollHeight;
+}
+function previsualizarFotoCliente(){
+  const f=document.getElementById('inputFotoCliente')?.files?.[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>document.getElementById('fotoPerfilCliente').src=e.target.result;
+  r.readAsDataURL(f);
+}
+function guardarPerfilCliente(e){
+  e.preventDefault();
+  alert('✅ Perfil de cliente guardado correctamente.');
+}
+
+/* ======== MODAL DE RESERVA ======== */
+let reservaActual = null;
+function abrirModalReserva(nombre, servicio, precio){
+  reservaActual = {nombre, servicio, precio};
+  document.getElementById('infoReserva').innerHTML = `<strong>Estudiante:</strong> ${nombre}<br><strong>Servicio:</strong> ${servicio}<br><strong>Precio estimado:</strong> ${precio}`;
+  const modal = document.getElementById('modalReserva');
+  if(modal) modal.style.display = 'flex';
+}
+function cerrarModalReserva(){
+  const modal = document.getElementById('modalReserva');
+  if(modal) modal.style.display = 'none';
+}
+function confirmarReserva(){
+  cerrarModalReserva();
+  if(reservaActual){
+    alert(`✅ Has reservado el servicio de ${reservaActual.servicio} con ${reservaActual.nombre}.`);
+    // (opcional) aquí podríamos añadirlo visualmente al historial del cliente
+    reservaActual = null;
+  }
+}
+
+/* ======== Inicialización ======== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  mostrarPantalla('pantalla-general');
+});
+</script>
+
+</body>
+</html>
